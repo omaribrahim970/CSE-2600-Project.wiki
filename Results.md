@@ -76,8 +76,8 @@ The 0.059 gap shows that the other features such as jump size, earlier misses, a
 
 Within a single lift and attempt, the baseline gives every attempt the same prediction, so it cannot rank them (AUC 0.5). LightGBM reaches 0.63–0.71 in every group, so it can separate risky and safe attempts even among, for example, 3rd-attempt benches. It also lowers log loss in all six groups.
 
-- **Deadlift is the most predictable.** Both deadlift groups have the highest AUC (0.709 and 0.713). On 3rd attempts, log loss drops by 0.071 (0.674 → 0.603), more than twice the improvement in any other group (0.023–0.032).
-- **Bench 3rd attempts are the hardest.** They have the lowest AUC (0.632). With a 48.6% success rate, the baseline's log loss is 0.693, the value for a pure coin flip (ln 2 ≈ 0.693), and LightGBM only brings it down to 0.665.
+- Deadlift is the most predictable. Both deadlift groups have the highest AUC (0.709 and 0.713). On 3rd attempts, log loss drops by 0.071 (0.674 → 0.603), more than twice the improvement in any other group (0.023–0.032).
+- Bench 3rd attempts are the hardest. They have the lowest AUC (0.632). With a 48.6% success rate, the baseline's log loss is 0.693, the value for a pure coin flip (ln 2 ≈ 0.693), and LightGBM only brings it down to 0.665.
 
 ### Can the probabilities be trusted?
 
@@ -127,10 +127,10 @@ To isolate the jump, we took test attempts where the previous attempt was made, 
 | 3rd attempt, 10% jump | 53.7% | 38.3% | 45.3% |
 | 3rd attempt, 15% jump | 38.8% | 30.3% | 30.6% |
 
-- **There is a sweet spot.** Predicted success peaks at a jump of about 3.5–4.5% on 3rd attempts and 4.5–6% on 2nd attempts. Beyond that, every extra percent lowers the chance.
-- **Very small jumps are not safer.** A 0% jump on a 3rd-attempt squat is predicted at 56.8%, compared with 68.8% at 4%. Our hypothesis is that lifters who barely increase the weight are often ones whose previous attempt was a struggle, so a tiny jump is a sign the lifter is near their limit rather than a cause of the miss. The dip around 1% followed by a rise at 1.5% may reflect how few attempts fall in that range, since weights usually go up in 2.5 kg steps.
-- **Bench has the lowest success at every jump size.** On 3rd attempts it barely changes between 1.5% and 4.5% (51–53%).
-- **Deadlift falls fastest as the jump grows.** From a 4% to a 10% jump on 3rd attempts, deadlift drops 20.1 points (65.4% → 45.3%), compared with 15.1 for squat and 14.7 for bench.
+- There is a sweet spot. Predicted success peaks at a jump of about 3.5–4.5% on 3rd attempts and 4.5–6% on 2nd attempts. Beyond that, every extra percent lowers the chance.
+- Very small jumps are not safer. A 0% jump on a 3rd-attempt squat is predicted at 56.8%, compared with 68.8% at 4%. Our hypothesis is that lifters who barely increase the weight are often ones whose previous attempt was a struggle, so a tiny jump is a sign the lifter is near their limit rather than a cause of the miss. The dip around 1% followed by a rise at 1.5% may reflect how few attempts fall in that range, since weights usually go up in 2.5 kg steps.
+- Bench has the lowest success at every jump size. On 3rd attempts it barely changes between 1.5% and 4.5% (51–53%).
+- Deadlift falls fastest as the jump grows. From a 4% to a 10% jump on 3rd attempts, deadlift drops 20.1 points (65.4% → 45.3%), compared with 15.1 for squat and 14.7 for bench.
 
 These curves show a pattern the model learned, not cause and effect. Lifters choose their own jumps, so stronger or more confident lifters may pick different jumps for reasons the data doesn't capture.
 
