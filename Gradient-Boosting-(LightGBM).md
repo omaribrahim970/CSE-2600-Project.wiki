@@ -11,7 +11,7 @@ All results are on the 41,839 test lifters (672,612 attempts), who were never us
 | Best single tree (same inputs) | 0.730 | – | – | – |
 | **LightGBM** | **0.744** | **0.524** | **73.9%** | **33%** |
 
-![ROC curve for LightGBM and baseline on test lifters](https://github.com/<user>/<repo>/blob/main/results/roc.png?raw=true)
+<img width="750" height="750" alt="image" src="https://github.com/user-attachments/assets/cfecc5db-454b-4560-850c-bec41f2c1759" />
 
 The ROC curve shows how many made attempts (true positive rate) the model correctly ranks above missed ones at every cutoff. The baseline curve has only a few corners because it can give just six different predictions, one per lift and attempt. LightGBM's curve sits above it everywhere.
 
