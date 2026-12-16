@@ -38,21 +38,15 @@ Left = No, right = Yes. Blue predicts "made," orange predicts "missed." The % in
 3. Raw vs. equipped: on small-jump 2nd attempts, raw lifters make 75% and equipped lifters 65%.
 4. Safest and riskiest: deadlift 2nd attempts with a bigger jump are the safest at 89%, and 3rd-attempt bench is a coin flip at 51%.
 
-## Compared to the other models
-
-- Single decision tree - 0.695 ROC-AUC
-- LightGBM - 0.744 ROC-AUC
-
-LightGBM has a higher ROC-AUC, and it ranks attempts better than a single decision tree. However, the tree is much easier to interpret, since the whole model is just 7 yes/no questions.
 
 
-## LightGBM
+# LightGBM
 
 All results are on the 41,839 test lifters (672,612 attempts), who were never used in training or tuning.
 
 **Exhibits:** [all metrics](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/metrics.json) · [metrics by lift and attempt](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/metrics_by_lift_attempt.csv) · [feature importance data](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/feature_importance.csv) · [jump curve data](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/jump_curve.csv) · [trained model](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt)
 
-### How well it ranks attempts
+## How well it ranks attempts
 
 ![ROC curve for LightGBM and baseline on test lifters](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/roc.png?raw=true)
 
@@ -63,7 +57,7 @@ The ROC curve shows that at every possible cutoff, the share of made attempts th
 
 The 0.059 gap shows that the other features such as jump size, earlier misses, and lifter history, add real information beyond knowing which lift and attempt it is. At a 50% cutoff, LightGBM gets 73.9% of attempts right and catches 33% of missed attempts, with a log loss of 0.524.
 
-### Performance within each lift and attempt
+## Performance within each lift and attempt
 
 | Lift | Attempt | Test attempts | Success rate | LightGBM AUC | Log loss, baseline | Log loss, LightGBM |
 |---|---|---|---|---|---|---|
@@ -79,7 +73,7 @@ Within a single lift and attempt, the baseline gives every attempt the same pred
 - Deadlift is the most predictable. Both deadlift groups have the highest AUC (0.709 and 0.713). On 3rd attempts, log loss drops by 0.071 (0.674 → 0.603), more than twice the improvement in any other group (0.023–0.032).
 - Bench 3rd attempts are the hardest. They have the lowest AUC (0.632). With a 48.6% success rate, the baseline's log loss is 0.693, the value for a pure coin flip (ln 2 ≈ 0.693), and LightGBM only brings it down to 0.665.
 
-### Can the probabilities be trusted?
+## Can the probabilities be trusted?
 
 ![Calibration plot for LightGBM and baseline on test lifters](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/calibration.png?raw=true)
 
@@ -87,7 +81,7 @@ We grouped test attempts by their predicted chance of success and compared each 
 
 LightGBM's points lie on the diagonal across its whole range, from about 32% to 95%. When it predicts 60%, about 60% of those attempts are made, so a coach could read its output directly as a chance of success. The baseline is also on the diagonal, but it only uses six values between 49% and 88%. LightGBM spreads attempts over a much wider range, which is what lets it flag a particular 3rd attempt as a 35% risk rather than just "a 3rd attempt."
 
-### Which features the model relied on
+## Which features the model relied on
 
 ![LightGBM feature importance by share of gain](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/feature_importance.png?raw=true)
 
@@ -113,7 +107,7 @@ The chart shows each feature's share of the total **gain**: how much the model's
 
 Gain importance shows what the model used, not what causes success. It also has known biases: features with many possible cutoffs tend to get more credit, and closely related features (such as `jump_pct` and `jump_kg`) split credit between them.
 
-### Effect of the jump
+## Effect of the jump
 
 ![LightGBM predicted success vs jump size by lift and attempt](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/jump_curve.png?raw=true)
 
@@ -134,6 +128,42 @@ To isolate the jump, we took test attempts where the previous attempt was made, 
 
 These curves show a pattern the model learned, not cause and effect. Lifters choose their own jumps, so stronger or more confident lifters may pick different jumps for reasons the data doesn't capture.
 
-### Summary
+## Summary
 
 LightGBM outperforms the baseline on every lift and attempt, gives probabilities that can be read at face value, and shows a clear sweet spot for jump size. Its main limitation is 3rd-attempt bench, where even the best model is only modestly better than a coin flip.
+
+## Model Comparison 
+
+| | Decision tree | LightGBM |
+|---|---|---|
+| ROC-AUC | 0.695 | **0.744** |
+| Log loss (lower is better) | 0.553 | **0.524** |
+| Accuracy (50% cutoff) | 71.8% | **73.9%** |
+| Missed attempts caught | 14% | **33%** |
+| Size | 1 tree, 7 questions, 8 end boxes | 959 trees, up to 63 end boxes each |
+| Features used | 6 | 25 |
+
+All results are on the same 41,839 test lifters.
+
+### LightGBM predicts better
+
+LightGBM ranks attempts better: given one made and one missed attempt, it gives the made attempt the higher chance 74.4% of the time, compared with 69.5% for the single decision tree. Measured against the baseline that only knows the lift and attempt number (AUC 0.685), the tree adds 0.010 and LightGBM adds 0.059, about six times as much.
+
+The biggest practical difference is in catching misses. About 71% of attempts are made, so the tree predicts "made" for almost every attempt. It gets 96% of made attempts right but catches only 14% of misses. LightGBM catches 33% of misses, more than twice as many, while also raising overall accuracy from 71.8% to 73.9%. For a lifter or coach, misses are what matter, since a missed 3rd attempt can cost a PR or a medal, or end in a bomb-out.
+
+LightGBM's advantage is not only from using more features. A single decision tree given the same 25 features reached an AUC of 0.730, still below LightGBM's 0.744. Combining many small trees captures more patterns than any one tree can, such as a jump effect that differs by lift and changes with the lifter's history.
+
+### The decision tree is easier to interpret
+
+The whole tree is 7 yes/no questions, and each attempt answers only 3 of them, for example:
+
+> 3rd attempt? → Jump over 1.3%? → Bench? → 51% made
+
+A coach can follow this on paper at a meet and see exactly why an attempt is rated risky. LightGBM's 959 trees can't be read this easily. We can only explain it indirectly, through feature importance and jump curves (see above).
+
+### Which to use
+
+- **For the most accurate estimate of risk**, LightGBM ranks attempts better, catches more than twice as many misses, and its probabilities are well calibrated, so "35% chance" means what it says.
+- **For a simple rule a coach can remember and explain**, the tree  captures the two biggest effects (attempt number and jump size) with only a small loss in AUC (0.695 vs 0.744).
+
+For our third research question, the method that predicts better on lifters it has never seen is the suitable one, LightGBM is the better model in this case.
