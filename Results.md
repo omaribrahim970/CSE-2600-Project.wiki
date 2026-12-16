@@ -41,7 +41,7 @@ Left = No, right = Yes. Blue predicts "made," orange predicts "missed." The % in
 ## Compared to the other models
 
 - Single decision tree - 0.695 ROC-AUC
-- LightGBM - 0.745 ROC-AUC
+- LightGBM - 0.744 ROC-AUC
 
 LightGBM has a higher ROC-AUC, and it ranks attempts better than a single decision tree. However, the tree is much easier to interpret, since the whole model is just 7 yes/no questions.
 
