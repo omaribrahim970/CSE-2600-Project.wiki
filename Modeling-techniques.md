@@ -1,4 +1,4 @@
-Modeling Techniques
+## Modeling Techniques
 
 We framed the problem as **binary classification**: for each 2nd or 3rd attempt, predict `made` (1 = good lift, 0 = missed) using only information known before the attempt. We tested two tree-based methods: a small decision tree that a coach can read, and a gradient boosting model (LightGBM) built for accuracy.
 
