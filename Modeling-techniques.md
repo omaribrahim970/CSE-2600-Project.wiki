@@ -64,6 +64,19 @@ Gradient boosting builds many small decision trees one after another. The first 
 
 LightGBM is a fast implementation of gradient boosting that handles millions of rows, categorical features like `lift` and `Federation`, and missing values without extra pre-processing.
 
+### Why LightGBM instead of standard gradient boosting
+
+
+1. **Speed on a large dataset.** To find the best split, standard gradient boosting sorts every value of every feature and checks every possible cutoff. LightGBM first groups each feature into a fixed number of bins (by default 255), so for `jump_pct` it checks at most 255 cutoffs instead of one per distinct value among millions of rows. Training with early stopping took [X minutes] with LightGBM. Standard gradient boosting runs on a single core and is far slower at this size, which would have made trying different settings impractical.
+
+2. **Categorical features without one-hot encoding.** `Federation` has 106 categories. Standard gradient boosting needs one-hot encoding, which turns it into 106 separate yes/no columns and splits its information across them. LightGBM can split a categorical feature directly by grouping categories together (for example, putting the federations with stricter judging on one side).
+
+3. **Built-in handling of missing values.** About 32% of rows have no earlier best lift, and `prev_jump_pct` is blank for every 2nd attempt. LightGBM learns at each split whether missing values should go left or right. With standard gradient boosting we would have to fill in those blanks ourselves, and any filled-in number, such as the average, would make a first-timer look like a lifter with an average history.
+
+4. **Leaf-wise tree growth.** Standard gradient boosting grows each tree level by level. LightGBM grows the branch that reduces error the most, so it reaches the same accuracy with fewer splits. The risk is that leaf-wise trees can overfit, which we controlled with `num_leaves`, `min_data_in_leaf`, and early stopping on the validation lifters.
+
+Other fast boosting libraries, such as XGBoost and scikit-learn's `HistGradientBoostingClassifier`, use similar ideas and would likely give similar results. We chose LightGBM for its native categorical support and speed. Comparing these libraries was not part of our research questions.
+
 ### Predictors
 
 LightGBM used 25 features, all known before the attempt (definitions on the [[Data]] page):
