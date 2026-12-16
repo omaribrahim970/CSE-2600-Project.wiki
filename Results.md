@@ -106,7 +106,7 @@ The chart shows each feature's share of the total **gain**: how much the model's
 | 9 | `prior_make_rate` | 4.1% |
 
 - Attempt number dominates, with a third of all gain. This matches the raw data, where 2nd attempts are made about 83% of the time and 3rd attempts about 58%.
-- `prev_jump_pct` partly stands in for attempt number.** It is blank for every 2nd attempt, so "is it missing?" is the same question as "is this a 2nd attempt?" Some of its gain overlaps with `attempt`. For 3rd attempts, it also captures that a big jump from attempt 1 to 2 suggests the lifter is already close to their limit.
+- `prev_jump_pct` partly stands in for attempt number. It is blank for every 2nd attempt, so "is it missing?" is the same question as "is this a 2nd attempt?" Some of its gain overlaps with `attempt`. For 3rd attempts, it also captures that a big jump from attempt 1 to 2 suggests the lifter is already close to their limit.
 - `Federation` ranks 3rd. We did not expect this, but this could be due to federations differing in competition level (national championships vs. local meets), referee strictness, or how results are recorded. We did not test which of these matters. It also means the model may not work as well for federations it hasn't seen.
 - Relative size matters more than raw kilograms. `jump_pct` (7.5%) ranks far above `jump_kg` (2.1%), and `pct_prior_best` (4.6%) and `rel_bw` (4.9%) also rank high. A 10 kg jump is small for a 300 kg deadlifter but large for a 60 kg bencher.
 - `bombed_earlier_lift` ranks last (0.1%), probably because bombing out of an earlier lift is rare and mostly covered by `misses_earlier_lifts`.
