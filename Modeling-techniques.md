@@ -84,7 +84,7 @@ Since 75% is over 50%, the tree predicts this attempt will be made.
 
 ## Method 2: Gradient boosting (LightGBM)
 
-**Code:** [`gbm_model.py`](link) · **Trained model:** [`results/gbm/lightgbm_model.txt`](link)
+**Code:** [`gbm_model.py`](`src/train_gbm.py`) · **Trained model:** [`results/gbm/lightgbm_model.txt`](link)
 
 ### What it is
 
