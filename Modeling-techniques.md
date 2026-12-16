@@ -1,4 +1,4 @@
-[text](url)# Modeling Techniques
+Modeling Techniques
 
 We framed the problem as **binary classification**: for each 2nd or 3rd attempt, predict `made` (1 = good lift, 0 = missed) using only information known before the attempt. We tested two tree-based methods: a small decision tree that a coach can read, and a gradient boosting model (LightGBM) built for accuracy.
 
@@ -84,7 +84,9 @@ Since 75% is over 50%, the tree predicts this attempt will be made.
 
 ## Method 2: Gradient boosting (LightGBM)
 
-**Code:** [`gbm_model.py`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt) · **Trained model:** [`results/gbm/lightgbm_model.txt`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt)
+**Code:** [`src/train_gbm.py`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/src/train_gbm.py) 
+
+**Trained model:** [`results/gbm/lightgbm_model.txt`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt)
 
 ### What it is
 
@@ -103,7 +105,6 @@ LightGBM is a fast implementation of gradient boosting that handles millions of 
 
 4. **Leaf-wise tree growth.** Standard gradient boosting grows each tree level by level. LightGBM grows the branch that reduces error the most, so it reaches the same accuracy with fewer splits. The risk is that leaf-wise trees can overfit, which we controlled with `num_leaves`, `min_data_in_leaf`, and early stopping on the validation lifters.
 
-Other fast boosting libraries, such as XGBoost and scikit-learn's `HistGradientBoostingClassifier`, use similar ideas and would likely give similar results. We chose LightGBM for its native categorical support and speed. Comparing these libraries was not part of our research questions.
 
 ### Predictors
 
