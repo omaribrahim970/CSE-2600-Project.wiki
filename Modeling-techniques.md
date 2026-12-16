@@ -19,38 +19,66 @@ Both methods use the same data, split, and scoring, so their results can be comp
 
 ## Method 1: Simple decision tree
 
-**Code:** [`simple_decision_tree.py`](link)
+Goal: predict whether a powerlifter makes their 2nd or 3rd attempt, using a small decision tree that's easy to read.
 
-### What it is
+Code - [simple_decision_tree.py](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/simple_decision_tree.py)
 
-A decision tree is a flowchart of yes/no questions about an attempt, such as "Is this a 3rd attempt?" or "Is the jump over 3.3%?" Each attempt follows the answers down to an end box, and the tree predicts "made" if 50% or more of the training attempts in that box were made.
+## What is a decision tree?
 
-To choose each question, the tree tries every possible feature and cutoff and keeps the one that best separates makes from misses, measured by **Gini impurity**: how mixed a box is between makes and misses. A box with 50% makes is as mixed as possible, and a box with 100% makes is pure. It then repeats inside each new box.
+A decision tree is a flowchart of yes/no questions. Each attempt starts at the top, answers a question like "Is it a 3rd attempt?", and goes left for No or right for Yes. It keeps answering questions until it ends up in a final box.
 
-### Predictors
+Each final box shows the % of training attempts in that box that were made. If 50% or more were made, the tree predicts "made." If less than 50% were made, it predicts "missed."
 
-The tree used 6 features known before the attempt:
+## How it picks the questions
+
+1. The tree starts with all the training attempts in one box (71% made).
+2. It tries every possible question, like "3rd attempt?", "Bench?" or "Jump over 1%? 2%? 3%?".
+3. It keeps the question that best separates makes from misses. 
+4. Then it repeats inside each new box until it's 3 questions deep.
+
+For example, the first question it picked was "3rd attempt?", because it split the attempts into 2nd attempts (83% made) and 3rd attempts (58% made), which separated makes from misses better than any other question.
+
+## What the tree learned from
+
+The tree learned from 150,624 lifters (about 2.4 million attempts) and was tested on 41,839 different lifters it had never seen. The data is split by lifter, so the tree can't just memorize a lifter.
+
+
+
+The tree used 6 predictors:
 
 1. attempt number (2nd or 3rd)
-2. jump size in %, from the last attempt and from the opener
-3. whether the last attempt was made
-4. whether the lifter missed a lift earlier that day
-5. lift (squat, bench, deadlift)
+2. jump size in % (from the last attempt)
+3. bench
+4. deadlift
+5. missed a lift earlier that day
 6. equipped or raw
 
-### Settings
+## Settings
 
-- **max_depth = 3:** at most 3 questions per path, giving at most 8 end boxes. We tried deeper trees on the validation lifters. They scored only about 0.02 higher in AUC but had hundreds of boxes, which defeats the purpose of a readable model.
-- **min_samples_leaf = 1,000:** every end box must contain at least 1,000 training attempts, so the tree can't create a rule from a small group of unusual attempts.
+```python
+DecisionTreeClassifier(max_depth=3, min_samples_leaf=1000, random_state=0)
+```
 
-### Why it is a reasonable candidate
+- max depth = 3 - What this means is the tree is 3 questions deep, so every attempt ends up in one of 8 boxes. 
+- min samples leaf = 1000 - every box needs at least 1,000 attempts, so the tree can't make rules from a few lucky or unlucky lifts (overfitting).
 
-1. **It can be read and used by a coach.** Three questions and a percentage can be written on paper and checked at a meet. If a model is going to change how attempts are chosen, people need to understand and trust it.
-2. **It finds cutoffs on its own.** We don't know in advance where a jump becomes "too big." The tree searches every cutoff and picks one from the data (for example, 3.3% for 3rd attempts).
-3. **It handles different feature types without pre-processing.** Categories (lift, equipment), yes/no flags (made last attempt), and numbers (jump %) can all be used directly, with no scaling or dummy coding.
-4. **It shows interactions explicitly.** A tree can ask a different second question depending on the answer to the first, such as asking about the jump only for 3rd attempts, which reflects that the same jump carries different risk in different situations.
+## How to read the tree
 
-Its main weakness is that a 3-question tree can only make a few such splits, so it can't capture many effects at once. That limitation is what motivates Method 2.
+Left = No, right = Yes. Blue predicts "made," orange predicts "missed."
+
+Example: a raw lifter on their 2nd squat attempt who jumps 2%.
+1. 3rd attempt? No, so go left (2nd attempts: 83% made).
+2. Jump over 3.3%? No, so go left (small jump: 72% made).
+3. Equipped? No, so go left to the Raw box: 75% made.
+
+Since 75% is over 50%, the tree predicts this attempt will be made.
+
+## Why we picked a decision tree
+
+1. It's easy to explain. The whole model is just 7 yes/no questions, so anyone can follow it and see why an attempt is risky.
+2. It finds cutoffs on its own, like "jump over 3.3%," without us having to guess them.
+3. It finds combinations on its own, like equipment only mattering on small 2nd-attempt jumps.
+4. It works with yes/no and number data together without any extra steps.
 
 ---
 
