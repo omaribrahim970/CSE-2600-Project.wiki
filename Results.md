@@ -85,7 +85,7 @@ LightGBM's points lie on the diagonal across its whole range, from about 32% to 
 
 ![LightGBM feature importance by share of gain](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/feature_importance.png?raw=true)
 
-The chart shows each feature's share of the total **gain**: how much the model's splits on that feature reduced log loss in training, summed over all 959 trees.
+The chart shows each feature's share of the total gain, which is how much the model's splits on that feature reduced log loss in training, summed over all 959 trees.
 
 | Rank | Feature | Share of gain |
 |---|---|---|
