@@ -1,6 +1,6 @@
 ## Modeling Techniques
 
-We framed the problem as **binary classification**: for each 2nd or 3rd attempt, predict `made` (1 = good lift, 0 = missed) using only information known before the attempt. We tested two tree-based methods: a small decision tree that a coach can read, and a gradient boosting model (LightGBM) built for accuracy.
+We framed the problem as binary classification: for each 2nd or 3rd attempt, predict `made` (1 = good lift, 0 = missed) using only information known before the attempt. We tested two tree-based methods: a small decision tree that a coach can read, and a gradient boosting model (LightGBM) built for accuracy.
 
 ## Shared setup
 
@@ -97,20 +97,19 @@ LightGBM is a fast implementation of gradient boosting that handles millions of 
 ### Why LightGBM instead of standard gradient boosting
 
 
-1. **Speed on a large dataset.** To find the best split, standard gradient boosting sorts every value of every feature and checks every possible cutoff. LightGBM first groups each feature into a fixed number of bins (by default 255), so for `jump_pct` it checks at most 255 cutoffs instead of one per distinct value among millions of rows. Training with early stopping took [X minutes] with LightGBM. Standard gradient boosting runs on a single core and is far slower at this size, which would have made trying different settings impractical.
+1. **Speed on a large dataset.** To find the best split, standard gradient boosting sorts every value of every feature and checks every possible cutoff. LightGBM first groups each numeric feature into bins (we used 255), so for `jump_pct` it checks at most 255 cutoffs instead of one per distinct value among millions of rows. Standard gradient boosting also runs on a single core, so training and tuning it on 3.4 million attempts would be much slower.
 
-2. **Categorical features without one-hot encoding.** `Federation` has 106 categories. Standard gradient boosting needs one-hot encoding, which turns it into 106 separate yes/no columns and splits its information across them. LightGBM can split a categorical feature directly by grouping categories together (for example, putting the federations with stricter judging on one side).
+2. **Categorical features without one-hot encoding.** `Federation` has 106 categories. Standard gradient boosting needs one-hot encoding, which turns it into 106 separate yes/no columns and splits its information across them. We passed `lift`, `Sex`, `Equipment`, and `Federation` to LightGBM as categorical features. For `Federation`, a single split can send an entire group of federations with similar make rates to one side, rather than separating one federation at a time.
 
-3. **Built-in handling of missing values.** About 32% of rows have no earlier best lift, and `prev_jump_pct` is blank for every 2nd attempt. LightGBM learns at each split whether missing values should go left or right. With standard gradient boosting we would have to fill in those blanks ourselves, and any filled-in number, such as the average, would make a first-timer look like a lifter with an average history.
+3. **Built-in handling of missing values.** About 32% of rows have no earlier best lift, and `prev_jump_pct` is blank for every 2nd attempt. LightGBM learns at each split whether missing values should go left or right. With standard gradient boosting we would have to fill in those blanks ourselves, and any filled-in number, such as the average, would make a first-time lifter look like a lifter with an average history.
 
-4. **Leaf-wise tree growth.** Standard gradient boosting grows each tree level by level. LightGBM grows the branch that reduces error the most, so it reaches the same accuracy with fewer splits. The risk is that leaf-wise trees can overfit, which we controlled with `num_leaves`, `min_data_in_leaf`, and early stopping on the validation lifters.
-
+4. **Leaf-wise tree growth.** Standard gradient boosting grows each tree level by level. LightGBM grows whichever branch reduces error the most, so each split is spent where it helps most. The risk is that leaf-wise trees can overfit. We controlled this by capping trees at 63 leaves, requiring at least 200 attempts per leaf, training each tree on a random 80% of rows and 80% of features, adding an L2 penalty (`lambda_l2` = 1), and stopping at 959 trees, when log loss on the validation lifters stopped improving.
 
 ### Predictors
 
 LightGBM used 25 features, all known before the attempt (definitions on the [[Data]] page):
 
-- **This attempt:** `attempt`, `lift`, `weight_kg`, `jump_kg`, `jump_pct`, `rel_bw`
+- **Current attempt:** `attempt`, `lift`, `weight_kg`, `jump_kg`, `jump_pct`, `rel_bw`
 - **Earlier attempts on this lift:** `prev_weight_kg`, `prev_made`, `prev_jump_pct`, `opener_kg`, `opener_made`
 - **Earlier in this meet:** `misses_earlier_lifts`, `bombed_earlier_lift`
 - **Lifter history:** `n_prior_meets`, `days_since_last`, `prior_best_kg`, `pct_prior_best`, `prior_attempts`, `prior_make_rate`
@@ -118,18 +117,35 @@ LightGBM used 25 features, all known before the attempt (definitions on the [[Da
 
 ### Settings
 
-- **Early stopping:** trees were added until log loss on the validation lifters stopped improving, which happened at about 960 trees. This keeps the model from fitting noise in the training data.
-- **learning_rate = [value]:** how much each new tree can change the prediction. Smaller values need more trees but usually generalize better.
-- **num_leaves = [value]:** the maximum number of end boxes in each small tree.
-- [other settings from `lightgbm_model.txt`, if changed from defaults]
+### Settings
+
+All values are taken from the saved model, [`results/gbm/lightgbm_model.txt`](link).
+
+| Parameter | Value | What it does |
+|---|---|---|
+| `objective` | binary | Predicts the probability that an attempt is made, trained by minimizing log loss |
+| `num_iterations` | up to 3,000 (stopped at 959) | Maximum number of trees. Early stopping on the validation lifters ended training at 959, when validation log loss stopped improving |
+| `learning_rate` | 0.05 | How much each new tree can change the prediction. A small value means many small corrections, which usually generalizes better |
+| `num_leaves` | 63 | Maximum end boxes per tree. Each tree can be much more detailed than our 8-box decision tree |
+| `max_depth` | no limit | Tree size is controlled by `num_leaves` instead of depth |
+| `min_data_in_leaf` | 200 | Each end box needs at least 200 training attempts, so no rule rests on a handful of attempts |
+| `bagging_fraction` | 0.8 (every tree) | Each tree is trained on a random 80% of training rows |
+| `feature_fraction` | 0.8 | Each tree can use a random 80% of the 25 features, so no single feature dominates every tree |
+| `lambda_l2` | 1 | A penalty that shrinks extreme box values, which limits overfitting |
+| `max_bin` | 255 | Each numeric feature is grouped into at most 255 bins when searching for splits |
+| `categorical_feature` | `lift`, `Sex`, `Equipment`, `Federation` | Split as categories, not as numbers |
+| `seed` | 42 | Makes the results reproducible |
+
+The bagging, feature sampling, `min_data_in_leaf`, L2 penalty, and early stopping all limit overfitting. Because each tree can have up to 63 boxes, these limits keep the model from learning patterns that only exist in the training lifters.
 
 ### Why it is a reasonable candidate
 
-1. **The effect of a jump depends on the lift and attempt.** In our data, a 3rd attempt with a bigger jump is made 65% of the time on squat or deadlift but only 51% on bench. The 3-question tree can only make a few splits like this. LightGBM's 960 trees can learn a separate jump effect for each lift, attempt, and lifter situation.
+### Why it is a reasonable candidate
+
+1. **The effect of a jump depends on the lift and attempt.** In our data, a 3rd attempt with a bigger jump is made 65% of the time on squat or deadlift but only 51% on bench. The 3-question tree can only make a few splits like this. LightGBM, on the other hand, has 959 trees that can learn a separate jump effect for each lift, attempt, and lifter situation.
 2. **The relationship with jump size is not a straight line.** Success rises from a 0% jump to a peak around 3.5–6%, then falls (see [[Results]]). A linear model like logistic regression would need hand-built terms to capture a rise-then-fall shape. Trees capture it automatically.
 3. **It can use many more features.** Lifter history (earlier bests, make rate at earlier meets) and meet context could matter, but adding them to a 3-question tree would crowd out the most important splits. Boosting can use all 25.
-4. **Missing history is common.** About 32% of rows have no earlier best because the lifter has no earlier meet. LightGBM learns which way to send missing values at each split, so first-timers don't need made-up values.
-5. **It predicts well-calibrated probabilities.** A coach cares whether a jump has a 70% or a 40% chance, not only which side of 50% it falls on.
+4. **It predicts well-calibrated probabilities.** A coach cares whether a jump has a 70% or a 40% chance, not only which side of 50% it falls on.
 
 Its main weakness is the reverse of the tree's: 960 trees can't be read by a person, so we explain it with feature importance and jump curves instead (see [[Results]]).
 
