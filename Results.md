@@ -43,7 +43,7 @@ Left = No, right = Yes. Blue predicts "made," orange predicts "missed." The % in
 - Single decision tree - 0.695 ROC-AUC
 - LightGBM - 0.745 ROC-AUC
 
-and LightGBM ranks attempts better. But the tree is much easier to explain, since the whole model is just 7 yes/no questions.
+LightGBM has a higher ROC-AUC, and it ranks attempts better than a single decision tree. However, the tree is much easier to interpret, since the whole model is just 7 yes/no questions.
 
 
 ## LightGBM
@@ -56,12 +56,12 @@ All results are on the 41,839 test lifters (672,612 attempts), who were never us
 
 ![ROC curve for LightGBM and baseline on test lifters](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/roc.png?raw=true)
 
-The ROC curve shows, at every possible cutoff, the share of made attempts the model correctly calls "made" (true positive rate) against the share of missed attempts it wrongly calls "made" (false positive rate). A curve closer to the top-left corner is better.
+The ROC curve shows that at every possible cutoff, the share of made attempts the model correctly calls "made" (true positive rate) against the share of missed attempts it wrongly calls "made" (false positive rate). A curve closer to the top-left corner is better.
 
 - **LightGBM: AUC 0.744.** Given one made and one missed attempt, it gives the made one the higher chance 74.4% of the time.
 - **Baseline (lift × attempt): AUC 0.685.** The baseline can only give six different predictions, one per lift and attempt, which is why its curve has a few sharp corners.
 
-The 0.059 gap shows that the other features (jump size, earlier misses, lifter history) add real information beyond knowing which lift and attempt it is. At a 50% cutoff, LightGBM gets 73.9% of attempts right and catches 33% of missed attempts, with a log loss of 0.524.
+The 0.059 gap shows that the other features such as jump size, earlier misses, and lifter history, add real information beyond knowing which lift and attempt it is. At a 50% cutoff, LightGBM gets 73.9% of attempts right and catches 33% of missed attempts, with a log loss of 0.524.
 
 ### Performance within each lift and attempt
 
@@ -107,7 +107,7 @@ The chart shows each feature's share of the total **gain**: how much the model's
 
 - **Attempt number dominates**, with a third of all gain. This matches the raw data, where 2nd attempts are made about 83% of the time and 3rd attempts about 58%.
 - **`prev_jump_pct` partly stands in for attempt number.** It is blank for every 2nd attempt, so "is it missing?" is the same question as "is this a 2nd attempt?" Some of its gain overlaps with `attempt`. For 3rd attempts, it also captures that a big jump from attempt 1 to 2 suggests the lifter is already close to their limit.
-- **`Federation` ranks 3rd, which we did not expect.** Federations may differ in competition level (national championships vs. local meets), referee strictness, or how results are recorded. We did not test which of these matters. It also means the model may not work as well for federations it hasn't seen.
+- **`Federation` ranks 3rd.** We did not expect this, but this could be due to federations differing in competition level (national championships vs. local meets), referee strictness, or how results are recorded. We did not test which of these matters. It also means the model may not work as well for federations it hasn't seen.
 - **Relative size matters more than raw kilograms.** `jump_pct` (7.5%) ranks far above `jump_kg` (2.1%), and `pct_prior_best` (4.6%) and `rel_bw` (4.9%) also rank high. A 10 kg jump is small for a 300 kg deadlifter but large for a 60 kg bencher.
 - **`bombed_earlier_lift` ranks last (0.1%)**, probably because bombing out of an earlier lift is rare and mostly covered by `misses_earlier_lifts`.
 
