@@ -1,4 +1,4 @@
-# Modeling Techniques
+[text](url)# Modeling Techniques
 
 We framed the problem as **binary classification**: for each 2nd or 3rd attempt, predict `made` (1 = good lift, 0 = missed) using only information known before the attempt. We tested two tree-based methods: a small decision tree that a coach can read, and a gradient boosting model (LightGBM) built for accuracy.
 
@@ -84,7 +84,7 @@ Since 75% is over 50%, the tree predicts this attempt will be made.
 
 ## Method 2: Gradient boosting (LightGBM)
 
-**Code:** [`gbm_model.py`](`[src/train_gbm.py](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/src/train_gbm.py) · **Trained model:** [`results/gbm/lightgbm_model.txt`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt)
+**Code:** [`gbm_model.py`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt) · **Trained model:** [`results/gbm/lightgbm_model.txt`](https://github.com/omaribrahim970/CSE-2600-Project/blob/main/results/gbm/lightgbm_model.txt)
 
 ### What it is
 
