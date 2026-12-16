@@ -2,6 +2,9 @@
 
 **CSE 2600 Final Project** · Omar Ibrahim · Sarv Machiraju · Divyansh Raghuvanshi
 
+<img width="800" height="650" alt="image" src="https://github.com/user-attachments/assets/8a4670a9-131b-4174-8dc1-10dedda0336e" />
+
+
 Can we predict whether a powerlifter makes their 2nd or 3rd attempt, and how much do the attempt number and the size of the weight jump matter? We used 3.4 million attempts from the OpenPowerlifting database to compare a simple decision tree with a LightGBM model.
 
 ## Contents
